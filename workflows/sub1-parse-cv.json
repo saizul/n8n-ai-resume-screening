@@ -1,0 +1,186 @@
+{
+  "id": "szCsHrParseCv001",
+  "name": "CS5 · Resume screening · 1 Parse CV into a profile (AI)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sub-workflow 1 · CV parser\nCalled once per candidate. A fast free model turns raw CV text into a structured profile (skills, roles with dates, education). Code then cleans the result: numbers clamped, lists de-duplicated, dates checked.",
+        "height": 220,
+        "width": 440,
+        "color": 5
+      },
+      "id": "e2080133-18c4-5bf4-bca7-6237be8799f4",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "ea232f04-e75c-587b-8597-c12c4079ccab",
+      "name": "Called by parent workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\nconst ctx = $input.first().json.ctx || {};\nif (!ctx || !ctx.job) throw new Error('Skipped because an earlier step failed.');\nconst prompt = `You are a CV parser for a recruitment team. Extract facts only, never invent. CV text (contact details already masked):\n<<<${ctx.cand.text}>>>\nFields: name (as written, or \"Candidate ${ctx.cand.label}\"), headline (one line), location, total_years_experience (number, sum of professional roles, internships count half), current_role, skills (list of technical and domain skills, max 25, short names), experience (list, newest first, each {title, company, start (YYYY-MM or YYYY), end (YYYY-MM, YYYY or present), highlights (max 3 short strings)}), education (list of {degree, institute, year}), certifications (list), languages (list), notice_or_availability (string or empty), summary (one neutral sentence).`;\nconst _jp = prompt + \"\\n\\nReturn ONLY one valid JSON object, no markdown, no extra text, with exactly this shape: {\\\"name\\\": string, \\\"headline\\\": string, \\\"location\\\": string, \\\"total_years_experience\\\": number, \\\"current_role\\\": string, \\\"skills\\\": [string, ...], \\\"experience\\\": [{\\\"title\\\": string, \\\"company\\\": string, \\\"start\\\": string, \\\"end\\\": string, \\\"highlights\\\": [string, ...]}, ...], \\\"education\\\": [{\\\"degree\\\": string, \\\"institute\\\": string, \\\"year\\\": string}, ...], \\\"certifications\\\": [string, ...], \\\"languages\\\": [string, ...], \\\"notice_or_availability\\\": string, \\\"summary\\\": string}\";\nconst gbody = { model: \"openai/gpt-oss-20b\", temperature: 0.1, reasoning_effort: 'low', max_completion_tokens: 3500, messages: [{ role: 'user', content: _jp }] };\ngbody.response_format = { type: 'json_object' };\n\nreturn [{ json: { ctx, gbody } }];"
+      },
+      "id": "3e889f09-bb4b-5636-b06d-dd5b1d85b6d8",
+      "name": "Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.gbody) }}",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "id": "8cb2e0ff-aa30-5f1d-a10f-792eb50c804d",
+      "name": "Free LLM (Groq gpt-oss → OpenRouter :free)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "GROQ_CREDENTIAL_ID",
+          "name": "Groq"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Brief').item.json.gbody, { model: 'nvidia/nemotron-3-ultra-550b-a55b:free', tools: undefined, reasoning_effort: undefined, max_completion_tokens: undefined, max_tokens: 4000 })) }}",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "id": "a63f2146-50c7-5c1b-8d5e-f62494f49279",
+      "name": "Free LLM (Groq gpt-oss → OpenRouter :free) · fallback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 8000
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\nconst ctx = $('Brief').first().json.ctx; const r = $input.first().json;\nconst p = gjson(r);\nconst uniq = a => [...new Set(arr(a).map(x => String(x).trim()).filter(Boolean))];\np.name = clip(p.name || ('Candidate ' + ctx.cand.label), 80); p.skills = uniq(p.skills).slice(0, 25);\np.total_years_experience = Math.max(0, Math.min(45, Math.round((Number(p.total_years_experience) || 0) * 10) / 10));\np.experience = arr(p.experience).slice(0, 10).map(e => ({ title: clip(e.title, 80), company: clip(e.company, 80), start: clip(e.start, 10), end: clip(e.end, 10), highlights: arr(e.highlights).slice(0, 3).map(h => clip(h, 200)) }));\np.education = arr(p.education).slice(0, 4); p.certifications = uniq(p.certifications).slice(0, 8); p.languages = uniq(p.languages).slice(0, 6);\nctx.profile = p;\nreturn [{ json: { ctx } }];"
+      },
+      "id": "6596c63d-498b-5581-ac22-a900cc4905fb",
+      "name": "Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Free LLM (Groq gpt-oss → OpenRouter :free)": {
+      "main": [
+        [
+          {
+            "node": "Parse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Free LLM (Groq gpt-oss → OpenRouter :free) · fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by parent workflow": {
+      "main": [
+        [
+          {
+            "node": "Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brief": {
+      "main": [
+        [
+          {
+            "node": "Free LLM (Groq gpt-oss → OpenRouter :free)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Free LLM (Groq gpt-oss → OpenRouter :free) · fallback": {
+      "main": [
+        [
+          {
+            "node": "Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}

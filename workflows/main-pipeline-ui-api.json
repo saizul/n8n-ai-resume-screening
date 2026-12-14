@@ -1,0 +1,405 @@
+{
+  "id": "szCsHrMain000001",
+  "name": "CASE 5 · AI Resume Screening & Interview Scheduling (public demo · main)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Resume Screening & Interview Scheduling\nEntry points: n8n form `/form/demo-hr-screening`, custom web UI `GET /webhook/hr-screening` and its JSON API `POST /webhook/hr-screening-api`.\n\nStart (mask emails/phones, rate limit, split candidates) → **SW1** parse each CV (AI, once per candidate) → **SW2** explainable rubric score + rule flags (once per candidate) → **Rank shortlist** (rules) → **SW3** interview slots, questions, invites and declines (AI) → result page or JSON.\n\nSample/fake CVs only · free models (Groq gpt-oss, OpenRouter :free). Production: CVs from Gmail/careers page/LinkedIn, results to Google Sheets or an ATS, invites via Gmail + Google Calendar.",
+        "height": 380,
+        "width": 470,
+        "color": 5
+      },
+      "id": "ac714c14-ebc9-5af8-ac25-d7aebcf976de",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "hr-screening",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "50202475-41ad-58f3-9100-26f8586f86a0",
+      "name": "Web UI (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -360
+      ],
+      "webhookId": "47457b1d-eb02-5863-826a-952c29268f65"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>AI Resume Screening & Interview Scheduling · Live n8n Demo</title><meta name=\"description\" content=\"Live n8n demo: AI parses CVs, scores them against the job description with an explainable rubric, flags gaps and plans interviews with ready emails.\"><link rel=\"canonical\" href=\"https://n8n.saizul.com/webhook/hr-screening\"><meta name=\"robots\" content=\"noindex,follow\"><style>\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n*{box-sizing:border-box}\n:root{--ink:#0f1b2d;--ink2:#2b3a52;--mute:#5b6b80;--line:#e3e8f1;--blue:#0071e3;--violet:#5e5ce6;--green:#1f9d55;--amber:#c27c0e;--red:#d93a3f;--card:rgba(255,255,255,.82)}\nhtml,body{margin:0;background:radial-gradient(900px 560px at 8% -10%,rgba(0,113,227,.16),transparent 60%),radial-gradient(820px 540px at 100% 0%,rgba(191,90,242,.14),transparent 60%),radial-gradient(760px 520px at 50% 115%,rgba(48,209,88,.10),transparent 60%),#f3f6fb;color:var(--ink2);font:15px/1.55 'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}\na{color:var(--blue)}\n.wrap{max-width:1120px;margin:0 auto;padding:34px 20px 60px}\n.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}\n.brand{font-weight:700;color:var(--ink);letter-spacing:-.01em;text-decoration:none}\n.brand span{color:var(--mute);font-weight:500}\n.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:rgba(0,113,227,.08);color:var(--blue);font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em;text-transform:uppercase}\n.pill i{width:7px;height:7px;border-radius:50%;background:#30d158;box-shadow:0 0 0 4px rgba(48,209,88,.18)}\nh1{margin:6px 0 10px;font-size:clamp(28px,4.2vw,44px);line-height:1.08;letter-spacing:-.035em;color:var(--ink);font-weight:800}\n.lead{max-width:760px;color:var(--mute);font-size:16.5px;margin:0}\n.bn{margin-top:8px;color:#4a5a70;font-size:14.5px}\n.glass{background:var(--card);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.75);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -34px rgba(16,40,90,.30),0 8px 24px -14px rgba(16,40,90,.12);border-radius:26px}\n.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:26px}\n.grid.one{grid-template-columns:1fr}\n.panel{padding:24px}\n.panel h2{margin:0 0 4px;font-size:18px;color:var(--ink);letter-spacing:-.015em}\n.panel .sub{margin:0 0 14px;color:var(--mute);font-size:13.5px}\nlabel{display:block;font-weight:600;color:#1d2b40;font-size:13.5px;margin:12px 0 6px}\ninput[type=text],input[type=url],textarea,select{width:100%;border:1px solid #d5ddea;border-radius:14px;background:#fff;color:var(--ink);font:inherit;padding:12px 14px;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:150px;resize:vertical;line-height:1.5;font-size:14px}\ninput:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.15)}\n.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}\n.row>*{flex:1}\n.btn{appearance:none;border:0;cursor:pointer;border-radius:14px;padding:13px 20px;font:650 15px/1 'Inter',sans-serif;letter-spacing:-.01em;transition:transform .15s,box-shadow .2s,opacity .2s}\n.btn.primary{color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 30px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35)}\n.btn.primary:hover{transform:translateY(-1px)}\n.btn.ghost{background:#fff;color:var(--ink);border:1px solid #d5ddea}\n.btn.small{padding:8px 12px;font-size:12.5px;border-radius:10px}\n.btn[disabled]{opacity:.55;cursor:wait;transform:none}\n.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}\n.cands{display:grid;gap:12px}\n.cand{border:1px solid var(--line);border-radius:18px;background:#fff;padding:12px 14px}\n.cand .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:650;color:var(--ink);font-size:14px}\n.cand textarea{min-height:110px;margin-top:8px}\n.file{font-size:12.5px;color:var(--mute)}\n.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}\n.step{padding:12px 13px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--mute);position:relative;overflow:hidden}\n.step b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}\n.step.on{border-color:rgba(0,113,227,.45);box-shadow:0 0 0 4px rgba(0,113,227,.10)}\n.step.on::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:40%;background:linear-gradient(90deg,#0a84ff,#5e5ce6);animation:bar 1.2s ease-in-out infinite}\n.step.done{border-color:rgba(31,157,85,.4)}\n.step.done b{color:var(--green)}\n@keyframes bar{0%{left:-40%}100%{left:100%}}\n.out{margin-top:22px}\n.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:14px 0;box-shadow:0 14px 34px -24px rgba(16,40,90,.3)}\n.card h3{margin:0 0 10px;font-size:16.5px;color:var(--ink);letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px}\n.card h4{margin:14px 0 6px;font-size:14px;color:var(--ink)}\n.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}\n.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}\n.kpi small{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}\n.kpi b{font-size:24px;color:var(--ink);letter-spacing:-.02em}\n.ringbox{display:flex;align-items:center;gap:16px}\n.ring{flex:0 0 auto}\n.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:650;margin:2px 4px 2px 0;background:#eef3fb;color:#24426b}\n.tag.g{background:rgba(31,157,85,.12);color:#16733f}.tag.a{background:rgba(194,124,14,.13);color:#8a5600}.tag.r{background:rgba(217,58,63,.12);color:#a3262b}.tag.b{background:rgba(0,113,227,.10);color:#0058b0}\ntable{width:100%;border-collapse:collapse;font-size:13.5px}\nth{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:650;padding:9px 10px;background:#f4f7fb}\ntd{padding:9px 10px;border-top:1px solid #eef2f7;vertical-align:top;color:var(--ink)}\n.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}\n.bar{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden;min-width:80px}\n.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0a84ff,#5e5ce6)}\n.pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--ink)}\nul.clean{margin:6px 0 6px 18px;padding:0}ul.clean li{margin:3px 0}\n.err{padding:14px 16px;border-radius:16px;background:#fff3f3;border:1px solid #f3c2c4;color:#8c1d22}\n.note{margin-top:22px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;color:#6b4e00}\n.note b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px}\n.foot{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}\n.foot a{padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14px}\n.foot a.p{background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff}.foot a.s{background:#fff;border:1px solid #d5ddea;color:var(--ink)}\n.small{font-size:12px;color:#8a97aa;text-align:center;margin-top:14px}\n.muted{color:var(--mute)}\n@media (max-width:860px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style></head><body><div class=\"wrap\"><div class=\"top\"><a class=\"brand\" href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\">Saizul Amin <span>· AI automation demos</span></a><span class=\"pill\"><i></i>Live n8n demo</span></div><h1>AI Resume Screening &amp; Interview Scheduling</h1><p class=\"lead\">Paste a job description and up to three CVs. Four connected n8n workflows parse every CV, score it against the job with an explainable rubric, flag gaps and job hopping, rank the shortlist and write the interview plan, invites and polite declines.</p><p class=\"bn\">বাংলা: জব ডেসক্রিপশন আর সর্বোচ্চ ৩টি সিভি দিন। AI প্রতিটি সিভি যাচাই করে স্কোর দেবে, শর্টলিস্ট বানাবে এবং ইন্টারভিউয়ের প্রশ্ন ও ইমেইল লিখে দেবে।</p>\n<div class=\"grid\">\n <div class=\"glass panel\">\n  <h2>1. Job description</h2><p class=\"sub\">Paste the job post. The AI scores every CV against it.</p>\n  <label for=\"job\">Job description</label><textarea id=\"job\" style=\"min-height:330px\" placeholder=\"Job title, responsibilities, must-have and nice-to-have skills\"></textarea>\n  <div class=\"row\"><div><label for=\"lang\">Email language</label><select id=\"lang\"><option>English</option><option>Bangla</option></select></div>\n  <div><label for=\"mode\">Interview mode</label><select id=\"mode\"><option>Google Meet video call</option><option>In-person at the office</option><option>Phone screen</option></select></div></div>\n </div>\n <div class=\"glass panel\">\n  <h2>2. Candidate CVs (up to 3)</h2><p class=\"sub\">Paste CV text or load a PDF (text is extracted in your browser). Emails and phone numbers are masked before the AI sees them.</p>\n  <div class=\"cands\" id=\"cands\"></div>\n  <div class=\"actions\"><button class=\"btn ghost\" id=\"sample\">Load sample data</button><button class=\"btn ghost\" id=\"clear\">Clear</button><button class=\"btn primary\" id=\"run\">Screen candidates</button></div>\n </div>\n</div>\n<div class=\"glass panel\" style=\"margin-top:18px\">\n <div class=\"steps\">\n  <div class=\"step\"><b>Main workflow</b>Validate, mask contact data, rate limit</div>\n  <div class=\"step\"><b>SW1 · Parse CV</b>AI turns each CV into a structured profile</div>\n  <div class=\"step\"><b>SW2 · Score vs JD</b>AI rubric + rules: gaps, job hopping</div>\n  <div class=\"step\"><b>SW3 · Interview plan</b>Questions, slots, invite and decline emails</div>\n </div>\n <div class=\"out\" id=\"out\"><p class=\"muted\" style=\"margin:6px 0 0\">Load the sample data and press <b>Screen candidates</b>. A run takes about 30 to 90 seconds.</p></div>\n</div>\n<div class=\"note\"><b>Free-model demo</b>This public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div><div class=\"foot\"><a class=\"p\" href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\">More live demos</a><a class=\"s\" href=\"https://saizul.com/contact/\" target=\"_blank\">Build this for my business</a></div><p class=\"small\">Built with self-hosted n8n and free AI models (Groq gpt-oss, OpenRouter :free) by Saizul Amin. Use sample or fake data only. Every run goes through four connected n8n workflows.</p></div><script>\nconst $ = s => document.querySelector(s);\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nfunction ring(v, size, label){\n  v = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); size = size || 96;\n  const r = size / 2 - 8, c = 2 * Math.PI * r, col = v >= 75 ? '#1f9d55' : v >= 55 ? '#0071e3' : v >= 40 ? '#c27c0e' : '#d93a3f';\n  return '<svg class=\"ring\" width=\"' + size + '\" height=\"' + size + '\" viewBox=\"0 0 ' + size + ' ' + size + '\"><circle cx=\"' + size/2 + '\" cy=\"' + size/2 + '\" r=\"' + r + '\" fill=\"none\" stroke=\"#eef2f7\" stroke-width=\"8\"/>' +\n    '<circle cx=\"' + size/2 + '\" cy=\"' + size/2 + '\" r=\"' + r + '\" fill=\"none\" stroke=\"' + col + '\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-dasharray=\"' + (c * v / 100) + ' ' + c + '\" transform=\"rotate(-90 ' + size/2 + ' ' + size/2 + ')\"/>' +\n    '<text x=\"50%\" y=\"' + (label ? '47%' : '54%') + '\" text-anchor=\"middle\" font-family=\"Inter,sans-serif\" font-weight=\"800\" font-size=\"' + Math.round(size * .27) + '\" fill=\"#0f1b2d\">' + v + '</text>' +\n    (label ? '<text x=\"50%\" y=\"67%\" text-anchor=\"middle\" font-family=\"Inter,sans-serif\" font-weight=\"600\" font-size=\"' + Math.round(size * .11) + '\" fill=\"#5b6b80\">' + esc(label) + '</text>' : '') + '</svg>';\n}\nfunction bar(v){ v = Math.max(0, Math.min(100, Number(v) || 0)); return '<div class=\"bar\"><i style=\"width:' + v + '%\"></i></div>'; }\nfunction copyText(t, btn){\n  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1400); };\n  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, () => fallback()); } else fallback();\n  function fallback(){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }\n}\nconst COPY = {}; let copyN = 0;\nfunction copyBtn(t){ const k = 'c' + (++copyN); COPY[k] = t; return '<button class=\"btn ghost small\" data-copy=\"' + k + '\">Copy</button>'; }\ndocument.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(COPY[b.dataset.copy], b); });\nlet stepTimer = null;\nfunction startSteps(ms){\n  const els = [...document.querySelectorAll('.step')]; els.forEach(s => s.className = 'step'); let i = 0; els[0].classList.add('on');\n  clearInterval(stepTimer);\n  stepTimer = setInterval(() => { if (i < els.length - 1) { els[i].className = 'step done'; i++; els[i].classList.add('on'); } }, ms);\n}\nfunction endSteps(ok){ clearInterval(stepTimer); document.querySelectorAll('.step').forEach(s => s.className = ok ? 'step done' : 'step'); }\nasync function callApi(url, payload){\n  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 240000);\n  try {\n    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });\n    const txt = await r.text(); let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('The server answered with status ' + r.status + '. Please try again in a minute.'); }\n    if (!j.ok) throw new Error(j.error || 'The pipeline failed. Please try again.');\n    return j;\n  } catch (e) { if (e.name === 'AbortError') throw new Error('This took too long (free AI models can be slow). Please try again.'); throw e; }\n  finally { clearTimeout(t); }\n}\n\nconst API = 'https://n8n.saizul.com/webhook/hr-screening-api';\nconst SAMPLE = {\"job\": \"Job title: Junior Laravel Developer (full-time, Dhaka office, hybrid)\\nCompany: Demo Software Ltd (fictional)\\n\\nWhat you will do:\\n- Build and maintain Laravel 10/11 web apps and REST APIs for e-commerce clients\\n- Write MySQL queries and migrations, optimise slow queries\\n- Integrate payment gateways (bKash, SSLCommerz) and courier APIs\\n- Work with Vue.js on the front end, use Git and code reviews\\n\\nMust have:\\n- 1-3 years of PHP and Laravel experience\\n- MySQL, REST APIs, Git\\n- Good written English\\n\\nNice to have:\\n- Vue.js or React, Docker, automated tests (PHPUnit/Pest)\\n- Experience with payment gateway integration\\n\\nSalary: competitive. Joining: within 30 days.\", \"cands\": [\"Tanvir Hasan (fake candidate)\\nDhaka | tanvir@example.com | +8801700000001\\nSummary: PHP developer with 2.5 years building Laravel apps for online shops.\\nExperience:\\n- Laravel Developer, ShopNest BD (fictional), Mar 2023 - present: built order and inventory modules in Laravel 10, REST APIs for a Flutter app, integrated bKash tokenized checkout and Pathao courier API, reduced a slow report query from 9s to 0.8s with indexes.\\n- Junior PHP Developer, WebCraft Agency (fictional), Jun 2022 - Feb 2023: WordPress and plain PHP sites, MySQL.\\nSkills: PHP 8, Laravel, MySQL, REST API, Vue.js, Git, Docker (basic), PHPUnit (basic)\\nEducation: BSc in CSE, Daffodil International University, 2022\\nLanguages: Bangla (native), English (professional)\", \"Nusrat Jahan (fake candidate)\\nChattogram | nusrat@example.com\\nSummary: Front-end developer moving to full-stack.\\nExperience:\\n- Front-end Developer, PixelHive (fictional), Jan 2024 - present: React and Tailwind dashboards, consumed REST APIs.\\n- Intern, CodeCamp BD (fictional), Jul 2023 - Dec 2023: HTML, CSS, JavaScript.\\nSkills: React, JavaScript, TypeScript, Tailwind, Git, basic PHP, basic MySQL\\nProjects: personal Laravel blog (tutorial project)\\nEducation: BSc in CSE, Chittagong University of Engineering & Technology, 2023\", \"Rashed Karim (fake candidate)\\nDhaka | rashed@example.com\\nSummary: Senior PHP engineer, 9 years.\\nExperience:\\n- Tech Lead, FinEdge (fictional), 2021 - 2022\\n- Senior Developer, Alpha Soft (fictional), 2019 - 2020\\n- PHP Developer, Beta IT (fictional), 2018 - 2018\\n- PHP Developer, Gamma Web (fictional), 2015 - 2017\\nSkills: PHP, CodeIgniter, Laravel, MySQL, AWS, team leadership\\nEducation: BSc, National University, 2014\\nExpected salary: very high, available after 90 days notice\"]};\nfunction candBox(i, v){ return '<div class=\"cand\"><div class=\"h\"><span>Candidate ' + 'ABC'[i] + '</span><label class=\"file\" style=\"margin:0;font-weight:500\">Load PDF <input type=\"file\" accept=\"application/pdf,.txt\" data-i=\"' + i + '\" style=\"width:150px\"></label></div><textarea id=\"cv' + i + '\" placeholder=\"Paste the CV text here\">' + esc(v || '') + '</textarea></div>'; }\nfunction draw(vals){ $('#cands').innerHTML = [0, 1, 2].map(i => candBox(i, (vals || [])[i])).join(''); }\ndraw();\n$('#sample').onclick = () => { $('#job').value = SAMPLE.job; draw(SAMPLE.cands); };\n$('#clear').onclick = () => { $('#job').value = ''; draw(); $('#out').innerHTML = ''; };\nlet pdfjs = null;\nasync function pdfText(file){\n  if (file.type !== 'application/pdf') return await file.text();\n  if (!pdfjs) { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; }\n  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise; let out = '';\n  for (let p = 1; p <= Math.min(doc.numPages, 6); p++) { const pg = await doc.getPage(p); const tc = await pg.getTextContent(); out += tc.items.map(x => x.str).join(' ') + '\\n'; }\n  return out.trim();\n}\ndocument.addEventListener('change', async e => {\n  const f = e.target.files && e.target.files[0]; if (!f) return; const ta = $('#cv' + e.target.dataset.i);\n  ta.value = 'Reading ' + f.name + ' ...';\n  try { ta.value = (await pdfText(f)).slice(0, 12000) || 'No text found in this PDF (scanned image?). Please paste the text.'; } catch (err) { ta.value = 'Could not read this file in the browser. Please paste the CV text.'; }\n});\nconst recCls = r => /strong/i.test(r) ? 'g' : /^yes/i.test(r) ? 'b' : /maybe/i.test(r) ? 'a' : 'r';\nfunction render(j){\n  const d = j.result; let h = '';\n  h += '<div class=\"kpis\"><div class=\"kpi\"><small>Role</small><b style=\"font-size:17px\">' + esc(d.job_title) + '</b></div><div class=\"kpi\"><small>Candidates screened</small><b>' + d.candidates.length + '</b></div><div class=\"kpi\"><small>Shortlisted</small><b>' + d.shortlist.length + '</b></div><div class=\"kpi\"><small>Pipeline time</small><b>' + esc(d.seconds) + ' s</b></div></div>';\n  h += '<div class=\"card\"><h3>Ranked shortlist</h3><div class=\"tw\"><table><tr><th>#</th><th>Candidate</th><th>Score</th><th>Recommendation</th><th>Experience</th><th>Status</th></tr>' +\n    d.candidates.map((c, i) => '<tr><td>' + (i + 1) + '</td><td><b>' + esc(c.name) + '</b><br><span class=\"muted\">' + esc(c.headline) + '</span></td><td style=\"min-width:120px\"><b>' + c.score + '</b>/100' + bar(c.score) + '</td><td><span class=\"tag ' + recCls(c.recommendation) + '\">' + esc(c.recommendation) + '</span></td><td>' + esc(c.years) + ' yrs</td><td>' + esc(c.status) + '</td></tr>').join('') + '</table></div>' +\n    (arr(d.failed).length ? '<p class=\"err\" style=\"margin-top:10px\">Not processed: ' + d.failed.map(f => esc(f.label + ' (' + f.error + ')')).join('; ') + '</p>' : '') + '</div>';\n  for (const c of d.candidates) {\n    h += '<div class=\"card\"><div class=\"ringbox\">' + ring(c.score, 104, 'score') + '<div><h3 style=\"margin:0 0 4px\">' + esc(c.name) + ' <span class=\"tag ' + recCls(c.recommendation) + '\">' + esc(c.recommendation) + '</span></h3><div class=\"muted\">' + esc(c.summary) + '</div></div></div>' +\n      '<h4>Explainable score (rubric)</h4><div class=\"tw\"><table><tr><th>Criterion</th><th>Points</th><th>Evidence from the CV</th></tr>' + arr(c.rubric).map(r => '<tr><td>' + esc(r.criterion) + '</td><td style=\"min-width:110px\"><b>' + esc(r.points) + '</b> / ' + esc(r.max) + bar(100 * r.points / (r.max || 1)) + '</td><td>' + esc(r.evidence) + '</td></tr>').join('') + '</table></div>' +\n      '<h4>Skills</h4>' + arr(c.matched).map(s => '<span class=\"tag g\">' + esc(s) + '</span>').join('') + arr(c.missing).map(s => '<span class=\"tag r\">missing: ' + esc(s) + '</span>').join('') +\n      (arr(c.strengths).length ? '<h4>Strengths</h4><ul class=\"clean\">' + c.strengths.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '') +\n      ((arr(c.red_flags).length || arr(c.rule_flags).length) ? '<h4>Red flags</h4>' + arr(c.rule_flags).map(s => '<span class=\"tag a\">rule: ' + esc(s) + '</span>').join('') + '<ul class=\"clean\">' + arr(c.red_flags).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '') + '</div>';\n  }\n  const p = d.plan || {};\n  for (const iv of arr(p.interviews)) {\n    h += '<div class=\"card\"><h3>Interview plan · ' + esc(iv.name) + '</h3><h4>Proposed slots (' + esc(d.mode) + ')</h4>' + arr(iv.slots).map(s => '<span class=\"tag b\">' + esc(s) + '</span>').join('') +\n      '<h4>Questions</h4><div class=\"tw\"><table><tr><th>Type</th><th>Question</th><th>What a good answer shows</th></tr>' + arr(iv.questions).map(q => '<tr><td>' + esc(q.type) + '</td><td>' + esc(q.question) + '</td><td>' + esc(q.look_for) + '</td></tr>').join('') + '</table></div>' +\n      '<h4 style=\"display:flex;justify-content:space-between;align-items:center\">Invitation email ' + copyBtn('Subject: ' + iv.email_subject + '\\n\\n' + iv.email_body) + '</h4><div class=\"pre\"><b>Subject:</b> ' + esc(iv.email_subject) + '\\n\\n' + esc(iv.email_body) + '</div></div>';\n  }\n  for (const rj of arr(p.declines)) {\n    h += '<div class=\"card\"><h3>Polite decline · ' + esc(rj.name) + ' ' + copyBtn('Subject: ' + rj.email_subject + '\\n\\n' + rj.email_body) + '</h3><div class=\"pre\"><b>Subject:</b> ' + esc(rj.email_subject) + '\\n\\n' + esc(rj.email_body) + '</div></div>';\n  }\n  if (p.panel_brief) h += '<div class=\"card\"><h3>Brief for the interview panel ' + copyBtn(p.panel_brief) + '</h3><div class=\"pre\">' + esc(p.panel_brief) + '</div></div>';\n  h += '<p class=\"small\">Fairness: the AI is told to ignore name, gender, age, religion, photo and address. A human makes the final decision.</p>';\n  $('#out').innerHTML = h;\n}\n$('#run').onclick = async () => {\n  const cvs = [0, 1, 2].map(i => $('#cv' + i).value.trim()).filter(x => x.length > 0);\n  if ($('#job').value.trim().length < 80) { $('#out').innerHTML = '<p class=\"err\">Please paste a job description (a few lines at least), or press Load sample data.</p>'; return; }\n  if (!cvs.length) { $('#out').innerHTML = '<p class=\"err\">Please paste at least one CV.</p>'; return; }\n  const b = $('#run'); b.disabled = true; b.textContent = 'Screening ...'; $('#out').innerHTML = '<p class=\"muted\">Four n8n workflows are working on it. Free AI models can take up to a minute or two.</p>';\n  startSteps(9000 * Math.max(1, cvs.length) / 2);\n  try { const j = await callApi(API, { job: $('#job').value, cvs, language: $('#lang').value, mode: $('#mode').value }); endSteps(true); render(j); }\n  catch (e) { endSteps(false); $('#out').innerHTML = '<p class=\"err\">' + esc(e.message) + '</p>'; }\n  finally { b.disabled = false; b.textContent = 'Screen candidates'; }\n};\n</script></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=300"
+              }
+            ]
+          }
+        }
+      },
+      "id": "1fa00704-8aab-5e9b-b09c-c412f9d5f273",
+      "name": "Serve the web UI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hr-screening-api",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "ef31e842-79c5-5911-b0fe-7e9341b5558e",
+      "name": "Web UI API (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "7e45a6bf-1331-5594-bc7f-0df4bb0665f9"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\n\nconst sd = $getWorkflowStaticData('global');\nconst _now = new Date(Date.now() + 6 * 3600e3).toISOString();\nconst hour = _now.slice(0, 13), day = _now.slice(0, 10);\nif (!sd.rl || sd.rl.h !== hour) sd.rl = { h: hour, n: 0 };\nif (!sd.rd || sd.rd.d !== day) sd.rd = { d: day, n: 0 };\nsd.rl.n++; sd.rd.n++;\nif (sd.rl.n > 15) throw new Error('This public demo has reached its hourly limit (free AI quota). Please try again later. / ডেমোর ঘণ্টাভিত্তিক সীমা শেষ, একটু পরে চেষ্টা করুন।');\nif (sd.rd.n > 60) throw new Error('This public demo has reached its daily limit (free AI quota). Please try again tomorrow. / আজকের সীমা শেষ, আগামীকাল চেষ্টা করুন।');\n\nconst j = $input.first().json;\nconst via = (j.headers && j.body !== undefined) ? 'api' : 'form';\nconst f = via === 'api' ? (typeof j.body === 'string' ? JSON.parse(j.body || '{}') : (j.body || {})) : j;\nconst t0 = Date.now();\n\nconst job = clip(pick(f, 'job', 'Job description'), 6000).trim();\nlet cvs = Array.isArray(f.cvs) ? f.cvs : [pick(f, 'cv1', 'CV · candidate A'), pick(f, 'cv2', 'CV · candidate B'), pick(f, 'cv3', 'CV · candidate C')];\ncvs = cvs.map(x => String(x || '').trim()).filter(x => x.length >= 60).slice(0, 3);\nif (job.length < 80) throw new Error('Please paste a job description (a few lines at least).');\nif (!cvs.length) throw new Error('Please paste at least one CV (a few lines at least).');\n// privacy: mask contact details before any AI call\nconst mask = s => clip(s, 9000).replace(/[\\w.+-]+@[\\w-]+\\.[\\w.]+/g, '[email]').replace(/\\+\\d{1,3}[\\s-]?\\d[\\d\\s-]{6,}\\d/g, '[phone]').replace(/\\b(?:88)?01[3-9]\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{3}\\b/g, '[phone]').replace(/https?:\\/\\/\\S+/g, '[link]');\nconst language = /bang/i.test(pick(f, 'language', 'Email language')) ? 'Bangla' : 'English';\nconst mode = clip(pick(f, 'mode') || 'Google Meet video call', 60);\nreturn cvs.map((t, i) => ({ json: { ctx: { via, t0, job, language, mode, cand: { label: 'ABC'[i], text: mask(t) } } } }));"
+      },
+      "id": "9ef82df1-ecfb-5c0f-943c-e4f91e6cabdf",
+      "name": "Start + validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "959c64ce-879c-593a-a76b-777ade484bc7",
+      "name": "Called by the form entry workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsHrParseCv001",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "a0721b65-24f5-5dfa-ad0f-bb69f3399104",
+      "name": "SW1 · Parse CV (AI, per candidate)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsHrScoreJd002",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "d329d109-af11-5b27-9c49-ec43351dce86",
+      "name": "SW2 · Score vs job (AI + rules, per candidate)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\n\nconst its = $input.all(); const starts = $('Start + validate').all();\nif (!starts.length || !starts[0].json.ctx) throw new Error(String((starts[0] && starts[0].json.error && (starts[0].json.error.message || starts[0].json.error)) || 'Invalid input'));\nconst base = starts[0].json.ctx; const ranked = [], failed = [];\nits.forEach((it, i) => { const c = it.json.ctx; const lab = (starts[i] && starts[i].json.ctx.cand.label) || '?';\n  if (!c || !c.score) { failed.push({ label: 'Candidate ' + lab, error: String((it.json.error && (it.json.error.message || it.json.error)) || 'failed').replace(/^.*?Error:\\s*/, '').slice(0, 140) }); return; }\n  const p = c.profile, s = c.score;\n  ranked.push({ label: lab, name: p.name, headline: p.headline || p.current_role, years: p.total_years_experience, score: s.score, recommendation: s.recommendation, rubric: s.rubric,\n    matched: s.matched_skills, missing: s.missing_skills, strengths: s.strengths, red_flags: s.red_flags, rule_flags: s.rule_flags, summary: s.summary, job_title: s.job_title }); });\nif (!ranked.length) throw new Error('No CV could be processed: ' + failed.map(f => f.error).join('; '));\nranked.sort((a, b) => b.score - a.score);\nranked.forEach((c, i) => { c.status = (c.score >= 50 && i < 2) ? 'Shortlisted for interview' : c.score >= 50 ? 'On hold (talent pool)' : 'Not moving forward'; });\nconst ctx = Object.assign({}, base, { cand: undefined, ranked, failed, job_title: clip(ranked[0].job_title || 'the role', 90),\n  shortlist: ranked.filter(c => c.status.startsWith('Short')), declined: ranked.filter(c => c.status.startsWith('Not')) });\nreturn [{ json: { ctx } }];"
+      },
+      "id": "c29a56ff-9363-5117-81bb-a2922cdc58fb",
+      "name": "Rank shortlist (rules)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsHrInterv0003",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "615eac8c-e9cc-55e2-86ff-ffedcea7409d",
+      "name": "SW3 · Interview plan + emails (AI)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\n\nlet err = '';\nfor (const n of [\"Start + validate\",\"SW1 · Parse CV (AI, per candidate)\",\"SW2 · Score vs job (AI + rules, per candidate)\",\"Rank shortlist (rules)\",\"SW3 · Interview plan + emails (AI)\"]) { try { const its = $(n).all(); if (its.length && its.every(it => it.json && it.json.error && !it.json.ctx)) { const e = its[0].json.error; err = String(e.message || e); } } catch (e) {} if (err) break; }\nif (!err && !($input.first().json || {}).ctx) err = String((($input.first().json || {}).error) || 'The pipeline failed.');\nconst via = (() => { try { const s = $('Start + validate').first().json; return (s.ctx && s.ctx.via) || s.via || ($('Web UI API (POST)').isExecuted ? 'api' : 'form'); } catch (e) { return 'form'; } })();\nconst clean = m => String(m).replace(/^.*?Error:\\s*/,'').replace(/\\s*\\[.*$/,'').slice(0, 300);\nif (err) {\n  const msg = clean(err);\n  return [{ json: { via, api: { ok: false, error: msg }, html: '<div ' + CARD + '><b>Something went wrong</b>' + P(esc(msg)) + P('Please go back and try again in a minute.') + '</div>' + FOOT } }];\n}\nconst ctx = $input.first().json.ctx;\n\nconst r0 = ctx;\nconst result = { job_title: r0.job_title, seconds: Math.round((Date.now() - r0.t0) / 1000), mode: r0.mode, candidates: r0.ranked, shortlist: r0.shortlist.map(c => c.name), failed: r0.failed, plan: r0.plan };\nconst recC = { 'Strong yes': '#1e8449', 'Yes': '#2e86c1', 'Maybe': '#d68910', 'No': '#c0392b' };\nconst p = r0.plan || {};\nconst html = '<div style=\"text-align:center\">' + BADGE(r0.ranked.length + ' candidates screened · ' + r0.shortlist.length + ' shortlisted · ' + result.seconds + ' s', '#2e86c1') + '</div>' +\n  '<div ' + CARD + '><b>Ranked shortlist · ' + esc(r0.job_title) + '</b>' + GRID(['#', 'Candidate', 'Score', 'Recommendation', 'Status'], r0.ranked.map((c, i) => [String(i + 1), '<b>' + esc(c.name) + '</b><br><small>' + esc(c.headline) + '</small>', '<b>' + c.score + '</b>/100', BADGE(c.recommendation, recC[c.recommendation] || '#5d6d7e'), esc(c.status)])) +\n  (r0.failed.length ? P('<small>Not processed: ' + r0.failed.map(x => esc(x.label + ' (' + x.error + ')')).join('; ') + '</small>') : '') + '</div>' +\n  r0.ranked.map(c => '<div ' + CARD + '><b>' + esc(c.name) + ' · ' + c.score + '/100 · ' + esc(c.recommendation) + '</b>' + P(esc(c.summary)) + GRID(['Criterion', 'Points', 'Evidence'], c.rubric.map(x => [esc(x.criterion), x.points + ' / ' + x.max, esc(x.evidence)])) +\n    P('<b>Matched:</b> ' + esc(c.matched.join(', ')) + '<br><b>Missing:</b> ' + esc(c.missing.join(', ') || 'none')) + ((c.rule_flags.length || c.red_flags.length) ? '<b>Flags:</b>' + UL([].concat(c.rule_flags.map(x => 'rule: ' + x), c.red_flags)) : '') + '</div>').join('') +\n  arr(p.interviews).map(iv => '<div ' + CARD + '><b>Interview plan · ' + esc(iv.name) + '</b>' + P('<b>Slots:</b> ' + esc(iv.slots.join(' or '))) + GRID(['Type', 'Question', 'Look for'], iv.questions.map(q => [esc(q.type), esc(q.question), esc(q.look_for)])) + H('Invitation') + P('<b>' + esc(iv.email_subject) + '</b>') + P(nl2br(iv.email_body)) + '</div>').join('') +\n  arr(p.declines).map(d => '<div ' + CARD + '><b>Polite decline · ' + esc(d.name) + '</b>' + P('<b>' + esc(d.email_subject) + '</b>') + P(nl2br(d.email_body)) + '</div>').join('') +\n  (p.panel_brief ? '<div ' + CARD + '><b>Panel brief</b>' + P(nl2br(p.panel_brief)) + '</div>' : '') + FOOT;\nreturn [{ json: { via, html, api: { ok: true, result } } }];"
+      },
+      "id": "9b8cbc3d-34a6-5e99-82cb-bacdcb1be37f",
+      "name": "Render result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "via-api",
+              "leftValue": "={{ $json.via }}",
+              "rightValue": "api",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a4a63388-f3de-5ef6-8e30-8f76d14fa39d",
+      "name": "Came from the web UI?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.api) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "4b2aa389-fa7c-5f1c-8a53-79452988ca4e",
+      "name": "Answer the web UI (JSON)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "acb9ca7a-d71f-59cd-80e1-50f30cb2b0a0",
+      "name": "Return result to the form",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Web UI (GET)": {
+      "main": [
+        [
+          {
+            "node": "Serve the web UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by the form entry workflow": {
+      "main": [
+        [
+          {
+            "node": "Start + validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web UI API (POST)": {
+      "main": [
+        [
+          {
+            "node": "Start + validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start + validate": {
+      "main": [
+        [
+          {
+            "node": "SW1 · Parse CV (AI, per candidate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW1 · Parse CV (AI, per candidate)": {
+      "main": [
+        [
+          {
+            "node": "SW2 · Score vs job (AI + rules, per candidate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW2 · Score vs job (AI + rules, per candidate)": {
+      "main": [
+        [
+          {
+            "node": "Rank shortlist (rules)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank shortlist (rules)": {
+      "main": [
+        [
+          {
+            "node": "SW3 · Interview plan + emails (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW3 · Interview plan + emails (AI)": {
+      "main": [
+        [
+          {
+            "node": "Render result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render result": {
+      "main": [
+        [
+          {
+            "node": "Came from the web UI?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Came from the web UI?": {
+      "main": [
+        [
+          {
+            "node": "Answer the web UI (JSON)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return result to the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}
